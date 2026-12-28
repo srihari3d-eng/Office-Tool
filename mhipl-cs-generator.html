@@ -3,108 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MHIPL Comparative Statement Generator (QSF/PUR/05)</title>
+  <title>MHIPL Comparative Statement Generator (HO-Laptops-Dec-26 Design)</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --primary: #1B365D;
-      --primary-light: #2C5282;
-      --accent: #0F766E;
+      --navy: #1B365D;
+      --navy-2: #2C5282;
+      --teal: #0F766E;
       --l1-bg: #DCFCE7;
       --l1-text: #166534;
       --border: #CBD5E1;
       --bg: #F1F5F9;
       --card: #FFFFFF;
-      --text: #1E293B;
+      --text: #0F172A;
       --muted: #64748B;
       --danger: #DC2626;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
-    .container { max-width: 1440px; margin: 0 auto; }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+    .container { max-width: 1520px; margin: 0 auto; }
     .topbar {
-      background: var(--primary); color: #fff; padding: 14px 20px; border-radius: 10px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 14px;
     }
-    .topbar h1 { margin: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: 0.3px; }
-    .topbar .sub { font-size: 0.82rem; opacity: 0.9; margin-top: 2px; }
+    .topbar h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    .topbar .sub { font-size: 0.8rem; opacity: 0.9; margin-top: 2px; }
     .badge { background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
     }
     .card-title {
-      font-size: 0.95rem; font-weight: 700; color: var(--primary); margin: 0 0 12px 0;
+      font-size: 0.92rem; font-weight: 700; color: var(--navy); margin: 0 0 10px 0;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      border-bottom: 2px solid #E2E8F0; padding-bottom: 8px;
+      border-bottom: 2px solid #E2E8F0; padding-bottom: 6px;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-    .field label { display: block; font-size: 0.76rem; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
-    .field input, .field select, .field textarea {
-      width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; color: var(--text);
-    }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 2px rgba(44,82,130,0.15);
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .field label { display: block; font-size: 0.74rem; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+    .field input, .field textarea {
+      width: 100%; padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.82rem; color: var(--text);
     }
     .btn {
-      padding: 7px 14px; border: none; border-radius: 6px; font-size: 0.84rem; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+      padding: 6px 12px; border: none; border-radius: 6px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-light); }
-    .btn-success { background: var(--accent); color: #fff; }
-    .btn-success:hover { background: #0D5E58; }
-    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-2); }
+    .btn-success { background: var(--teal); color: #fff; }
+    .btn-success:hover { background: #115E59; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
     .btn-outline:hover { background: #EFF6FF; }
     .btn-danger { background: #FEE2E2; color: var(--danger); }
-    .btn-danger:hover { background: #FECACA; }
-    .btn-sm { padding: 4px 9px; font-size: 0.76rem; }
-    .toggle-group { display: inline-flex; border: 1px solid var(--primary); border-radius: 6px; overflow: hidden; }
+    .btn-sm { padding: 4px 8px; font-size: 0.75rem; }
+    .toggle-group { display: inline-flex; border: 1px solid var(--navy); border-radius: 6px; overflow: hidden; }
     .toggle-group button {
-      border: none; padding: 5px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
-      background: #fff; color: var(--primary);
+      border: none; padding: 5px 11px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      background: #fff; color: var(--navy);
     }
-    .toggle-group button.active { background: var(--primary); color: #fff; }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.79rem; min-width: 1100px; }
-    th, td { border: 1px solid #94A3B8; padding: 4px 5px; vertical-align: middle; }
-    thead th { background: #E2E8F0; color: #0F172A; font-weight: 700; text-align: center; }
-    .hdr-company { background: var(--primary); color: #fff; text-align: center; font-size: 1rem; font-weight: 700; padding: 8px; }
-    .hdr-vendor { background: #DBEAFE; color: #1E3A8A; font-weight: 700; text-align: center; }
+    .toggle-group button.active { background: var(--navy); color: #fff; }
+    .table-wrap { overflow-x: auto; border: 1px solid #94A3B8; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 1200px; }
+    th, td { border: 1px solid #64748B; padding: 4px 5px; vertical-align: middle; }
+    .hdr-company { font-weight: 700; font-size: 0.98rem; text-align: left; background: #F8FAFC; }
+    .hdr-sub { font-weight: 700; background: #FFFFFF; }
+    .hdr-vendor { background: #E2E8F0; font-weight: 700; text-align: center; }
+    .hdr-col { background: #F1F5F9; font-weight: 700; text-align: center; }
     td input {
-      width: 100%; border: 1px solid transparent; background: transparent; padding: 3px 4px;
-      font-size: 0.79rem; border-radius: 3px;
+      width: 100%; border: 1px solid transparent; background: transparent; padding: 2px 3px;
+      font-size: 0.78rem; color: inherit;
     }
-    td input:hover, td input:focus { border-color: #93C5FD; background: #FFF; outline: none; }
+    td input:hover, td input:focus { border-color: #60A5FA; background: #FFF; outline: none; }
     td input.num { text-align: right; }
     .l1-cell { background: var(--l1-bg) !important; color: var(--l1-text) !important; font-weight: 700; }
-    .total-row td { background: #F8FAFC; font-weight: 700; }
-    .summary-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 12px;
-    }
-    .stat-box {
-      background: #F8FAFC; border: 1px solid var(--border); border-left: 4px solid var(--primary);
-      padding: 10px 12px; border-radius: 6px;
-    }
-    .stat-box.l1 { border-left-color: #16A34A; background: #F0FDF4; }
-    .stat-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
-    .stat-val { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .bold-row td { font-weight: 700; background: #F8FAFC; }
     .path-box {
       background: #EFF6FF; border: 1px dashed #3B82F6; border-radius: 8px; padding: 12px;
       display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
     }
-    .note { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
-    .status-msg { margin-top: 8px; font-size: 0.82rem; font-weight: 600; color: var(--accent); }
+    .note { font-size: 0.77rem; color: var(--muted); margin-top: 4px; }
+    .status-msg { margin-top: 8px; font-size: 0.82rem; font-weight: 600; color: var(--teal); }
     .flex-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     @media print {
       body { background: #fff; padding: 0; }
       .no-print { display: none !important; }
       .card { border: none; box-shadow: none; padding: 0; margin: 0; }
       .table-wrap { overflow: visible; border: none; }
-      table { min-width: 100%; font-size: 9px; }
+      table { min-width: 100%; font-size: 8.5px; }
       th, td { border: 1px solid #000; padding: 2px 3px; }
-      td input { border: none; padding: 0; font-size: 9px; }
+      td input { border: none; padding: 0; font-size: 8.5px; }
       @page { size: A4 landscape; margin: 8mm; }
     }
   </style>
@@ -113,561 +100,75 @@
 <div class="container">
   <div class="topbar no-print">
     <div>
-      <h1>MY HOME INDUSTRIES PRIVATE LIMITED — CS Generator</h1>
-      <div class="sub">Exact Format: <b>QSF/PUR/05</b> • Appends CS as the <b>last sheet</b> of your master Excel workbook</div>
+      <h1>MHIPL Comparative Statement — Exact Sheet Design</h1>
+      <div class="sub">Matches <b>SAmple CS.xlsx</b> (<code>HO-Laptops-Dec-26</code> / <code>QSF/PUR/05</code>) • Appends CS as the <b>last sheet</b></div>
     </div>
     <div class="flex-row">
-      <span class="badge" id="workbookBadge">No Master Excel Loaded</span>
+      <span class="badge" id="workbookBadge">No Target Excel Selected</span>
       <button class="btn btn-outline" style="background:#fff;" onclick="window.print()">Print / PDF</button>
     </div>
   </div>
 
-  <!-- 1. Header & Mode -->
+  <!-- Controls -->
   <div class="card no-print">
     <div class="card-title">
-      <span>1. CS Header & Mode</span>
+      <span>1. Document Mode, Header & Quotations (1–5 Vendors)</span>
       <div class="toggle-group">
         <button id="btnWithPR" class="active" onclick="setMode('PR')">With PR</button>
         <button id="btnWithoutPR" onclick="setMode('NO_PR')">Without PR / Digital Approval</button>
       </div>
     </div>
     <div class="grid">
-      <div class="field"><label>Company Name (Row 1)</label><input id="companyName" value="MY HOME INDUSTRIES PRIVATE LIMITED" oninput="renderHeader()" /></div>
-      <div class="field"><label>Form Code (Row 2)</label><input id="formCode" value="QSF/PUR/05" oninput="renderHeader()" /></div>
-      <div class="field"><label id="lblRefNo">PR No. / Digital Approval No.</label><input id="refNo" value="PR No: 6100004959" oninput="syncSheetName()" /></div>
-      <div class="field"><label id="lblRefDate">PR / Approval Date</label><input id="refDate" value="14.12.2026" /></div>
-      <div class="field"><label>Plant / Location</label><input id="plantCode" value="HO / SJCPL-6111" /></div>
-      <div class="field"><label>CS Date</label><input id="csDate" value="28.12.2026" /></div>
-      <div class="field"><label>Page</label><input id="pageText" value="Page: 1/1" /></div>
+      <div class="field"><label>Company (B1)</label><input id="companyName" value="MY HOME INDUSTRIES PRIVATE LIMITED" oninput="renderAll()" /></div>
+      <div class="field"><label>Form Code (B2)</label><input id="formCode" value="QSF/PUR/05" oninput="renderAll()" /></div>
+      <div class="field"><label>Budget / Tag (M2)</label><input id="budgetTag" value="CAPX-IT-Budget-2026" oninput="renderAll()" /></div>
+      <div class="field"><label id="lblRefNo">PR No. / Approval No. (B3)</label><input id="refNo" value="Digital Approval No:23479" oninput="syncSheetName();renderAll()" /></div>
+      <div class="field"><label>Location / Plant (G3)</label><input id="locCode" value="H.O" oninput="renderAll()" /></div>
+      <div class="field"><label>Page (P3)</label><input id="pageNo" value="Page: 1/1" oninput="renderAll()" /></div>
+      <div class="field"><label id="lblRefDate">Approval / PR Date (B4)</label><input id="refDate" value="Date:22.12.2026" oninput="renderAll()" /></div>
+      <div class="field"><label>Earlier PO Date (P4)</label><input id="earlierDate" value="24.10.2026" oninput="renderAll()" /></div>
     </div>
-  </div>
 
-  <!-- 2. Quotations Upload & Vendor Controls -->
-  <div class="card no-print">
-    <div class="card-title">
-      <span>2. Vendors & Quotation Files (1 to 5 Vendors)</span>
-      <div class="flex-row">
-        <button class="btn btn-primary btn-sm" onclick="addVendor()">+ Add Vendor (Max 5)</button>
-        <button class="btn btn-danger btn-sm" onclick="removeVendor()">- Remove Last Vendor</button>
-      </div>
-    </div>
-    <div class="grid" style="margin-bottom:10px;">
+    <div class="grid" style="margin-top:10px;">
       <div class="field">
-        <label>Attach Quotation Files (1–5 PDFs/Images/Excel — stored for reference)</label>
-        <input type="file" id="quoteFiles" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv" onchange="handleQuoteFiles(this.files)" />
+        <label>Upload Quotations (1–5 Files)</label>
+        <input type="file" id="quoteFiles" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv" onchange="handleFiles(this.files, 'quoteList')" />
       </div>
-      <div class="field" id="prFileWrap">
-        <label>Attach PR File (Optional)</label>
-        <input type="file" id="prFile" accept=".pdf,.png,.jpg,.jpeg,.xlsx,.xls" />
+      <div class="field" id="prUploadWrap">
+        <label>Upload PR File (Optional)</label>
+        <input type="file" id="prFile" accept=".pdf,.png,.jpg,.jpeg,.xlsx,.xls" onchange="handleFiles(this.files, 'prList')" />
       </div>
     </div>
-    <div id="attachedList" class="note"></div>
-    <div class="grid" id="vendorConfig" style="margin-top:10px;"></div>
+    <div id="quoteList" class="note"></div>
+    <div id="prList" class="note"></div>
+
+    <div class="flex-row" style="margin-top:10px;">
+      <button class="btn btn-primary btn-sm" onclick="addVendor()">+ Add Vendor (Max 5)</button>
+      <button class="btn btn-danger btn-sm" onclick="removeVendor()">- Remove Vendor</button>
+      <button class="btn btn-outline btn-sm" onclick="addItem()">+ Add Item Row</button>
+      <button class="btn btn-outline btn-sm" onclick="loadSampleData()">Reset Sample Data</button>
+    </div>
+    <div class="grid" id="vendorInputs" style="margin-top:10px;"></div>
   </div>
 
-  <!-- 3. Summary KPIs -->
-  <div class="summary-strip no-print" id="summaryStrip"></div>
-
-  <!-- 4. Exact QSF/PUR/05 Live Comparative Statement Table -->
+  <!-- Exact Sheet Preview -->
   <div class="card">
-    <div class="card-title no-print">
-      <span>3. Live Comparative Statement (QSF/PUR/05 Format)</span>
-      <div class="flex-row">
-        <button class="btn btn-primary btn-sm" onclick="addItem()">+ Add Item Row</button>
-        <button class="btn btn-outline btn-sm" onclick="loadSamplePR()">Reset Sample PR</button>
-      </div>
-    </div>
+    <div class="card-title no-print"><span>2. Exact Comparative Statement Layout (HO-Laptops-Dec-26 Format)</span></div>
     <div class="table-wrap">
-      <table id="csTable"></table>
+      <table id="sheetTable"></table>
     </div>
   </div>
 
-  <!-- 5. Final Remarks, Recommendation & Signatories -->
+  <!-- Remarks & Save to Last Sheet -->
   <div class="card no-print">
-    <div class="card-title"><span>4. Remarks, Recommendation & Signatories (Rows 26–29)</span></div>
-    <div class="grid">
-      <div class="field"><label>Final Remarks (Line 1)</label><textarea id="finalRemarks1" rows="2">The above materials are required for Commercial & Logistics Departments at Head Office / Plant.</textarea></div>
-      <div class="field"><label>Final Remarks (Line 2)</label><textarea id="finalRemarks2" rows="2">Prices compared with both vendor quotations and earlier P.O. rates.</textarea></div>
-      <div class="field"><label>Recommendation</label><textarea id="recommendation" rows="2">Request your approval to release the Order on L1 basis.</textarea></div>
+    <div class="card-title"><span>3. Remarks, Signatories & Save to Last Sheet of Excel File</span></div>
+    <div class="grid" style="margin-bottom:12px;">
+      <div class="field"><label>Final Remarks (F27)</label><input id="rem27" value="Laptops are required for GM (HR Dept.)  & Sr.Accountant (F & A Dept.) at Head Office under CAPX-IT-Budget-2026." oninput="renderAll()" /></div>
+      <div class="field"><label>Recommendation (F28)</label><input id="rec28" value="Request your approval to release the Orders on M/s.Sanbay Networks Pvt Ltd, on L1 basis." oninput="renderAll()" /></div>
+      <div class="field"><label>Prepared By (B29)</label><input id="prepBy" value="Prepared By" oninput="renderAll()" /></div>
+      <div class="field"><label>Reviewer / HOD (F29)</label><input id="hodSign" value="H.O.D" oninput="renderAll()" /></div>
+      <div class="field"><label>Approver (L29)</label><input id="mdSign" value="Approved by MD Sir" oninput="renderAll()" /></div>
     </div>
-  </div>
 
-  <!-- 6. Save to Master Excel File (Last Sheet) -->
-  <div class="card no-print">
-    <div class="card-title"><span>5. Save to Your Master Excel File (Appended as Last Sheet)</span></div>
     <div class="path-box">
-      <div style="flex:1; min-width:260px;">
-        <label style="display:block;font-size:0.78rem;font-weight:700;color:#1E3A8A;margin-bottom:4px;">
-          Step A: Select Target Excel File (e.g., <code>CS Templates-MHIPL.xlsx</code>)
-        </label>
-        <input type="file" id="masterExcel" accept=".xlsx,.xlsm,.xls" onchange="loadMasterWorkbook(this.files[0])" />
-        <div class="note" id="masterInfo">Your file stays 100% local in your browser—nothing is uploaded to any server.</div>
-      </div>
-      <div style="min-width:220px;">
-        <label style="display:block;font-size:0.78rem;font-weight:700;color:#1E3A8A;margin-bottom:4px;">
-          Step B: New Sheet Tab Name (Last Sheet)
-        </label>
-        <input id="newSheetName" value="CS-6100004959" maxlength="31" style="width:100%;padding:6px 8px;border:1px solid #93C5FD;border-radius:6px;" />
-      </div>
-      <div class="flex-row">
-        <button class="btn btn-success" onclick="exportToExcel(true)">Download Updated Master Excel</button>
-        <button class="btn btn-outline" onclick="exportToExcel(false)">Download Standalone CS (.xlsx)</button>
-      </div>
-    </div>
-    <div class="status-msg" id="exportStatus"></div>
-  </div>
-</div>
-
-<script>
-  let mode = 'PR';
-  let masterWorkbook = null;
-  let masterFileName = 'CS Templates-MHIPL.xlsx';
-
-  let vendors = [
-    {
-      name: 'NISHIKA COMPUTERS AND SERVICES, Hyderabad',
-      rfq: 'RFQ No: 6000007351',
-      pfPct: 0, sgstPct: 9, cgstPct: 9, igstPct: 0,
-      nrGstPct: 0, nrIgstPct: 0, freight: 0,
-      delivery: 'Within 1-2 weeks',
-      insurance: 'SJCPL',
-      payment: '7 days from the date of supply',
-      warranty: 'As per OEM',
-      conditions: 'N.A.'
-    },
-    {
-      name: 'OPTIMA TECHNO SERVICES, Hyderabad',
-      rfq: 'RFQ No: 6000007350',
-      pfPct: 0, sgstPct: 9, cgstPct: 9, igstPct: 0,
-      nrGstPct: 0, nrIgstPct: 0, freight: 0,
-      delivery: 'Within 1-2 weeks',
-      insurance: 'SJCPL',
-      payment: '100% Payment after receipt & acceptance',
-      warranty: 'As per OEM',
-      conditions: 'N.A.'
-    },
-    {
-      name: 'Vendor 3 (Optional)',
-      rfq: 'RFQ No:',
-      pfPct: 0, sgstPct: 0, cgstPct: 0, igstPct: 0,
-      nrGstPct: 0, nrIgstPct: 0, freight: 0,
-      delivery: '-',
-      insurance: '-',
-      payment: '-',
-      warranty: '-',
-      conditions: '-'
-    }
-  ];
-
-  let items = [];
-
-  function loadSamplePR() {
-    items = [
-      { desc: 'EPSON T03Q Black Ink', uom: 'NOS', qty: 30, earlierRate: 571.00, earlierDetails: '7100003070 dtd 13.04.2026', quotes: [[593.22,593.22],[593.00,593.00],[0,0]] },
-      { desc: 'EPSON M3170 Paper Pickup Roller', uom: 'NOS', qty: 10, earlierRate: 380.00, earlierDetails: '7100003321 dtd 28.05.2026', quotes: [[725.00,725.00],[725.00,725.00],[0,0]] },
-      { desc: 'EPSON M3170 Paper Duplex Assy', uom: 'NOS', qty: 5, earlierRate: 2000.00, earlierDetails: '7100003321 dtd 28.05.2026', quotes: [[2500.00,2500.00],[2500.00,2500.00],[0,0]] },
-      { desc: 'HP 158X Black Ink Tank Toner Reload Kit', uom: 'NOS', qty: 15, earlierRate: 1610.16, earlierDetails: '4500691637 dtd 31.08.2026', quotes: [[1567.79,1567.79],[1652.54,1652.54],[0,0]] },
-      { desc: 'EPSON M3170 Printer Ink Maintenance Box', uom: 'NOS', qty: 5, earlierRate: 550.00, earlierDetails: '2200064483 dtd 12.11.2026', quotes: [[593.22,593.22],[762.71,762.71],[0,0]] },
-      { desc: 'HP 158X Drum unit 2606sdw printer', uom: 'NOS', qty: 3, earlierRate: 3728.81, earlierDetails: '7100003070 dtd 13.04.2026', quotes: [[7372.88,7372.88],[8050.84,8050.84],[0,0]] },
-      { desc: 'CARTRIDGE HP 12A', uom: 'NOS', qty: 5, earlierRate: 360.00, earlierDetails: '7100004147 dtd 15.12.2026', quotes: [[360.16,360.16],[500.00,500.00],[0,0]] },
-      { desc: 'CANON TONER CARTRIDGE 303', uom: 'NOS', qty: 5, earlierRate: 360.00, earlierDetails: '7100004147 dtd 15.12.2026', quotes: [[360.16,360.16],[550.00,550.00],[0,0]] },
-      { desc: 'CANON TONER CARTRIDGE 337', uom: 'NOS', qty: 5, earlierRate: 381.36, earlierDetails: '2200063804 dtd 15.09.2026', quotes: [[381.35,381.35],[350.00,350.00],[0,0]] },
-      { desc: 'USB KEY BOARD & MOUSE SET', uom: 'NOS', qty: 5, earlierRate: 550.00, earlierDetails: '7100004147 dtd 15.12.2026', quotes: [[720.33,720.33],[783.89,783.89],[0,0]] },
-      { desc: 'MOUSE PADS', uom: 'NOS', qty: 5, earlierRate: 50.00, earlierDetails: '7100004148 dtd 15.12.2026', quotes: [[76.27,76.27],[50.00,50.00],[0,0]] }
-    ];
-    renderAll();
-  }
-
-  function setMode(m) {
-    mode = m;
-    document.getElementById('btnWithPR').classList.toggle('active', m === 'PR');
-    document.getElementById('btnWithoutPR').classList.toggle('active', m === 'NO_PR');
-    document.getElementById('prFileWrap').style.display = m === 'PR' ? 'block' : 'none';
-    if (m === 'PR') {
-      document.getElementById('lblRefNo').innerText = 'PR No.';
-      document.getElementById('lblRefDate').innerText = 'PR Date';
-      document.getElementById('refNo').value = 'PR No: 6100004959';
-    } else {
-      document.getElementById('lblRefNo').innerText = 'Digital Approval No.';
-      document.getElementById('lblRefDate').innerText = 'Approval Date';
-      document.getElementById('refNo').value = 'Digital Approval No: 23364';
-    }
-    syncSheetName();
-  }
-
-  function syncSheetName() {
-    const raw = document.getElementById('refNo').value.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20);
-    if (raw) document.getElementById('newSheetName').value = ('CS-' + raw).slice(0, 31);
-  }
-
-  function handleQuoteFiles(files) {
-    const el = document.getElementById('attachedList');
-    if (!files || !files.length) { el.innerHTML = ''; return; }
-    const names = Array.from(files).map(f => f.name).join(', ');
-    el.innerHTML = `Attached quotation files (${files.length}): <b>${names}</b>`;
-  }
-
-  function addVendor() {
-    if (vendors.length >= 5) return alert('Maximum 5 vendors supported.');
-    vendors.push({
-      name: `Vendor ${vendors.length + 1}`,
-      rfq: 'RFQ No:',
-      pfPct: 0, sgstPct: 0, cgstPct: 0, igstPct: 0,
-      nrGstPct: 0, nrIgstPct: 0, freight: 0,
-      delivery: '-', insurance: '-', payment: '-', warranty: '-', conditions: '-'
-    });
-    items.forEach(it => it.quotes.push([0, 0]));
-    renderAll();
-  }
-
-  function removeVendor() {
-    if (vendors.length <= 1) return alert('At least 1 vendor is required.');
-    vendors.pop();
-    items.forEach(it => it.quotes.pop());
-    renderAll();
-  }
-
-  function addItem() {
-    items.push({
-      desc: 'New Item Description',
-      uom: 'NOS',
-      qty: 1,
-      earlierRate: 0,
-      earlierDetails: '',
-      quotes: vendors.map(() => [0, 0])
-    });
-    renderAll();
-  }
-
-  function deleteItem(idx) {
-    items.splice(idx, 1);
-    renderAll();
-  }
-
-  function fmt(n) {
-    const num = Number(n) || 0;
-    return num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  function renderVendorConfig() {
-    const wrap = document.getElementById('vendorConfig');
-    wrap.innerHTML = vendors.map((v, i) => `
-      <div style="border:1px solid #CBD5E1;border-radius:6px;padding:8px;background:#F8FAFC;">
-        <div class="field"><label>Vendor ${i+1} Name</label><input value="${v.name}" onchange="vendors[${i}].name=this.value;renderTable()" /></div>
-        <div class="field" style="margin-top:4px;"><label>RFQ No.</label><input value="${v.rfq}" onchange="vendors[${i}].rfq=this.value;renderTable()" /></div>
-      </div>
-    `).join('');
-  }
-
-  function computeVendorTotals() {
-    const totals = vendors.map((v, vi) => {
-      const basic = items.reduce((sum, it) => sum + ((Number(it.quotes[vi]?.[1]) || 0) * (Number(it.qty) || 0)), 0);
-      const pf = basic * (Number(v.pfPct) || 0) / 100;
-      const sgst = basic * (Number(v.sgstPct) || 0) / 100;
-      const cgst = basic * (Number(v.cgstPct) || 0) / 100;
-      const igst = basic * (Number(v.igstPct) || 0) / 100;
-      const nrGst = basic * (Number(v.nrGstPct) || 0) / 100;
-      const nrIgst = basic * (Number(v.nrIgstPct) || 0) / 100;
-      const freight = Number(v.freight) || 0;
-      const landed = basic + pf + sgst + cgst + igst + nrGst + nrIgst + freight;
-      return { basic, pf, sgst, cgst, igst, nrGst, nrIgst, freight, landed };
-    });
-
-    const ranked = totals.map((t, i) => ({ i, val: t.landed })).filter(x => x.val > 0).sort((a,b) => a.val - b.val);
-    const ranks = vendors.map(() => '-');
-    ranked.forEach((r, idx) => { ranks[r.i] = 'L' + (idx + 1); });
-    return { totals, ranks };
-  }
-
-  function renderSummary() {
-    const { totals, ranks } = computeVendorTotals();
-    let itemWiseL1 = 0;
-    items.forEach(it => {
-      const rates = it.quotes.map(q => Number(q[1]) || 0).filter(r => r > 0);
-      if (rates.length) itemWiseL1 += Math.min(...rates) * (Number(it.qty) || 0);
-    });
-    const l1Idx = ranks.indexOf('L1');
-    const l1Text = l1Idx >= 0 ? `${vendors[l1Idx].name.split(',')[0]} (₹${fmt(totals[l1Idx].landed)})` : 'N/A';
-
-    document.getElementById('summaryStrip').innerHTML = `
-      <div class="stat-box"><div class="stat-label">Total Items</div><div class="stat-val">${items.length}</div></div>
-      <div class="stat-box"><div class="stat-label">Active Vendors</div><div class="stat-val">${vendors.length}</div></div>
-      <div class="stat-box l1"><div class="stat-label">Overall L1 Vendor (Landed)</div><div class="stat-val" style="font-size:0.9rem;">${l1Text}</div></div>
-      <div class="stat-box l1"><div class="stat-label">Item-wise L1 Basic Total</div><div class="stat-val">₹${fmt(itemWiseL1)}</div></div>
-    `;
-  }
-
-  function renderHeader() { renderTable(); }
-
-  function renderTable() {
-    const { totals, ranks } = computeVendorTotals();
-    const totalCols = 4 + vendors.length * 3 + 2;
-    const company = document.getElementById('companyName').value;
-    const formCode = document.getElementById('formCode').value;
-    const refNo = document.getElementById('refNo').value;
-    const refDate = document.getElementById('refDate').value;
-    const plant = document.getElementById('plantCode').value;
-    const csDate = document.getElementById('csDate').value;
-    const pageText = document.getElementById('pageText').value;
-
-    let html = `
-      <thead>
-        <tr><th colspan="${totalCols}" class="hdr-company">${company}</th></tr>
-        <tr><th colspan="${totalCols}" style="text-align:left;background:#F1F5F9;">${formCode}</th></tr>
-        <tr>
-          <th colspan="4" style="text-align:left;">${refNo}</th>
-          <th colspan="${totalCols - 6}" style="text-align:center;">${plant}</th>
-          <th colspan="2" style="text-align:right;">${pageText}</th>
-        </tr>
-        <tr>
-          <th colspan="4" style="text-align:left;">Date: ${refDate}</th>
-          <th colspan="${totalCols - 6}" style="text-align:center;">Price Comparison</th>
-          <th colspan="2" style="text-align:right;">Date: ${csDate}</th>
-        </tr>
-        <tr>
-          <th colspan="4">&lt;MATERIAL DETAILS&gt;</th>
-          ${vendors.map(v => `<th colspan="3" class="hdr-vendor">${v.name}<br><span style="font-weight:500;font-size:0.72rem;">${v.rfq}</span></th>`).join('')}
-          <th colspan="2" style="background:#FEF3C7;">Earlier P.O</th>
-        </tr>
-        <tr>
-          <th style="width:42px;">S.No</th>
-          <th style="min-width:220px;">Item Description</th>
-          <th style="width:52px;">UOM</th>
-          <th style="width:65px;">QTY.</th>
-          ${vendors.map(() => `<th style="width:76px;">Quoted Rate (RS)</th><th style="width:76px;">Negotiated Rate (RS)</th><th style="width:88px;">Total Amount (RS)</th>`).join('')}
-          <th style="width:72px;">Rate</th>
-          <th style="min-width:130px;">Details</th>
-        </tr>
-      </thead>
-      <tbody>
-    `;
-
-    items.forEach((it, idx) => {
-      const validNegs = it.quotes.map(q => Number(q[1]) || 0).filter(r => r > 0);
-      const minNeg = validNegs.length ? Math.min(...validNegs) : null;
-      html += `<tr>
-        <td style="text-align:center;">${idx+1} <button class="no-print" style="border:none;background:none;color:#DC2626;cursor:pointer;font-size:0.7rem;" title="Delete row" onclick="deleteItem(${idx})">✕</button></td>
-        <td><input value="${it.desc}" onchange="items[${idx}].desc=this.value" /></td>
-        <td><input value="${it.uom}" style="text-align:center;" onchange="items[${idx}].uom=this.value" /></td>
-        <td><input type="number" step="0.001" class="num" value="${it.qty}" onchange="items[${idx}].qty=parseFloat(this.value)||0;renderTable();renderSummary()" /></td>
-        ${vendors.map((_, vi) => {
-          const qr = Number(it.quotes[vi]?.[0]) || 0;
-          const nr = Number(it.quotes[vi]?.[1]) || 0;
-          const amt = nr * (Number(it.qty) || 0);
-          const isL1 = minNeg !== null && nr === minNeg && nr > 0;
-          return `
-            <td><input type="number" step="0.01" class="num" value="${qr}" onchange="items[${idx}].quotes[${vi}][0]=parseFloat(this.value)||0" /></td>
-            <td class="${isL1 ? 'l1-cell' : ''}"><input type="number" step="0.01" class="num" value="${nr}" onchange="items[${idx}].quotes[${vi}][1]=parseFloat(this.value)||0;renderTable();renderSummary()" /></td>
-            <td class="${isL1 ? 'l1-cell' : ''}" style="text-align:right;">${fmt(amt)}</td>
-          `;
-        }).join('')}
-        <td><input type="number" step="0.01" class="num" value="${it.earlierRate}" onchange="items[${idx}].earlierRate=parseFloat(this.value)||0" /></td>
-        <td><input value="${it.earlierDetails}" onchange="items[${idx}].earlierDetails=this.value" /></td>
-      </tr>`;
-    });
-
-    html += `<tr class="total-row"><td colspan="4">TOTAL PRICE (Rs.)</td>
-      ${totals.map(t => `<td colspan="3" style="text-align:right;">${fmt(t.basic)}</td>`).join('')}<td colspan="2"></td></tr>`;
-
-    const pctRow = (label, key, tkey) => `<tr><td colspan="4">${label}</td>
-      ${vendors.map((v, vi) => `
-        <td><input type="number" step="0.5" class="num" value="${v[key]}" title="%" onchange="vendors[${vi}].${key}=parseFloat(this.value)||0;renderTable();renderSummary()" /></td>
-        <td colspan="2" style="text-align:right;">${fmt(totals[vi][tkey])}</td>
-      `).join('')}<td colspan="2"></td></tr>`;
-
-    html += pctRow('Packing & Forwarding-%', 'pfPct', 'pf');
-    html += pctRow('SGST(Reimbursable)-%', 'sgstPct', 'sgst');
-    html += pctRow('CGST(Reimbursable)-%', 'cgstPct', 'cgst');
-    html += pctRow('IGST(Reimbursable)-%', 'igstPct', 'igst');
-    html += pctRow('SGST+CGST(Non-Reimbursable)-%', 'nrGstPct', 'nrGst');
-    html += pctRow('IGST(Non-Reimbursable)-%', 'nrIgstPct', 'nrIgst');
-
-    html += `<tr><td colspan="4">Freight Lumpsum</td>
-      ${vendors.map((v, vi) => `<td colspan="3"><input type="number" step="0.01" class="num" value="${v.freight}" onchange="vendors[${vi}].freight=parseFloat(this.value)||0;renderTable();renderSummary()" /></td>`).join('')}<td colspan="2"></td></tr>`;
-
-    const textRow = (label, key) => `<tr><td colspan="4">${label}</td>
-      ${vendors.map((v, vi) => `<td colspan="3"><input value="${v[key]}" onchange="vendors[${vi}].${key}=this.value" /></td>`).join('')}<td colspan="2"></td></tr>`;
-
-    html += textRow('Delivery schedule', 'delivery');
-    html += textRow('Transit Insurance', 'insurance');
-    html += textRow('Payment terms', 'payment');
-    html += textRow('Warantee/Guarantee', 'warranty');
-    html += textRow('Any other conditions', 'conditions');
-
-    html += `<tr class="total-row"><td colspan="4">Landed Cost (considering taxes & duties)</td>
-      ${totals.map((t, vi) => `<td colspan="3" class="${ranks[vi]==='L1' ? 'l1-cell' : ''}" style="text-align:right;">${fmt(t.landed)}</td>`).join('')}<td colspan="2"></td></tr>`;
-
-    html += `<tr class="total-row"><td colspan="4">Rank</td>
-      ${ranks.map(r => `<td colspan="3" class="${r==='L1' ? 'l1-cell' : ''}" style="text-align:center;">${r}</td>`).join('')}<td colspan="2"></td></tr>`;
-
-    html += `</tbody>`;
-    document.getElementById('csTable').innerHTML = html;
-  }
-
-  function renderAll() {
-    renderVendorConfig();
-    renderTable();
-    renderSummary();
-  }
-
-  function loadMasterWorkbook(file) {
-    if (!file) return;
-    masterFileName = file.name;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const data = new Uint8Array(e.target.result);
-      masterWorkbook = XLSX.read(data, { type: 'array' });
-      const count = masterWorkbook.SheetNames.length;
-      const last = masterWorkbook.SheetNames[count - 1];
-      document.getElementById('workbookBadge').innerText = `Loaded: ${file.name} (${count} sheets)`;
-      document.getElementById('masterInfo').innerHTML = `Loaded <b>${file.name}</b> • Total sheets: <b>${count}</b> • Current last sheet: <b>${last}</b>`;
-    };
-    reader.readAsArrayBuffer(file);
-  }
-
-  function buildQsfSheet() {
-    const { totals, ranks } = computeVendorTotals();
-    const company = document.getElementById('companyName').value;
-    const formCode = document.getElementById('formCode').value;
-    const refNo = document.getElementById('refNo').value;
-    const refDate = document.getElementById('refDate').value;
-    const plant = document.getElementById('plantCode').value;
-    const csDate = document.getElementById('csDate').value;
-    const pageText = document.getElementById('pageText').value;
-    const remarks1 = document.getElementById('finalRemarks1').value;
-    const remarks2 = document.getElementById('finalRemarks2').value;
-    const rec = document.getElementById('recommendation').value;
-
-    const totalCols = 1 + 4 + vendors.length * 3 + 2;
-    const aoa = [];
-    const pad = (arr) => { while (arr.length < totalCols) arr.push(''); return arr; };
-
-    aoa.push(pad(['', company]));
-    aoa.push(pad(['', formCode]));
-    const r3 = pad(['', refNo]); r3[5] = plant; r3[totalCols-1] = pageText; aoa.push(r3);
-    const r4 = pad(['', `Date: ${refDate}`]); r4[5] = 'Price Comparison'; r4[totalCols-2] = 'Date:'; r4[totalCols-1] = csDate; aoa.push(r4);
-
-    const r5 = ['', '<MATERIAL DETAILS>', '', '', ''];
-    vendors.forEach(v => r5.push(v.name + (v.rfq ? `\n${v.rfq}` : ''), '', ''));
-    r5.push('Earlier P.O', '');
-    aoa.push(r5);
-
-    const r6 = ['', 'S.No', 'Item Description', 'UOM', 'QTY.'];
-    vendors.forEach(() => r6.push('Quoated Rate (RS)', 'Negotiated Rate (RS)', 'Total Amount (RS)'));
-    r6.push('Rate', 'Details');
-    aoa.push(r6);
-
-    const firstDataRow = 7;
-    items.forEach((it, idx) => {
-      const rNum = firstDataRow + idx;
-      const row = ['', idx + 1, it.desc, it.uom, Number(it.qty) || 0];
-      vendors.forEach((_, vi) => {
-        const nCol = XLSX.utils.encode_col(5 + vi*3 + 1);
-        row.push(Number(it.quotes[vi]?.[0]) || 0, Number(it.quotes[vi]?.[1]) || 0, { t:'n', f:`${nCol}${rNum}*E${rNum}`, v:(Number(it.quotes[vi]?.[1])||0)*(Number(it.qty)||0) });
-      });
-      row.push(Number(it.earlierRate) || 0, it.earlierDetails || '');
-      aoa.push(row);
-    });
-
-    const lastDataRow = firstDataRow + items.length - 1;
-    const totRowNum = lastDataRow + 1;
-
-    const rTot = ['', 'TOTAL PRICE (Rs.)', '', '', ''];
-    vendors.forEach((_, vi) => {
-      const tCol = XLSX.utils.encode_col(5 + vi*3 + 2);
-      rTot.push({ t:'n', f:`SUM(${tCol}${firstDataRow}:${tCol}${lastDataRow})`, v: totals[vi].basic }, '', '');
-    });
-    aoa.push(pad(rTot));
-
-    const addCalcRow = (label, key, tkey) => {
-      const r = ['', label, '', '', ''];
-      vendors.forEach((v, vi) => {
-        const bCol = XLSX.utils.encode_col(5 + vi*3);
-        const pct = Number(v[key]) || 0;
-        r.push({ t:'n', f:`${bCol}${totRowNum}*${pct}/100`, v: totals[vi][tkey] }, '', '');
-      });
-      aoa.push(pad(r));
-    };
-    addCalcRow('Packing & Forwarding-%', 'pfPct', 'pf');
-    addCalcRow('SGST(Reimbursable)-%', 'sgstPct', 'sgst');
-    addCalcRow('CGST(Reimbursable)-%', 'cgstPct', 'cgst');
-    addCalcRow('IGST(Reimbursable)-%', 'igstPct', 'igst');
-    addCalcRow('SGST+CGST(Non-Reimbursable)-%', 'nrGstPct', 'nrGst');
-    addCalcRow('IGST(Non-Reimbursable)-%', 'nrIgstPct', 'nrIgst');
-
-    const rFr = ['', 'Freight Lumpsum', '', '', ''];
-    vendors.forEach(v => rFr.push(Number(v.freight) || 0, '', ''));
-    aoa.push(pad(rFr));
-
-    const addTextRow = (label, key) => {
-      const r = ['', label, '', '', ''];
-      vendors.forEach(v => r.push(v[key] || '', '', ''));
-      aoa.push(pad(r));
-    };
-    addTextRow('Delivery schedule', 'delivery');
-    addTextRow('Transit Insurance', 'insurance');
-    addTextRow('Payment terms', 'payment');
-    addTextRow('Warantee/Guarantee', 'warranty');
-    addTextRow('Any other conditions', 'conditions');
-
-    const rLand = ['', 'Landed Cost (considering taxes & duties)', '', '', ''];
-    vendors.forEach((_, vi) => {
-      const c = XLSX.utils.encode_col(5 + vi*3);
-      rLand.push({ t:'n', f:`SUM(${c}${totRowNum}:${c}${totRowNum+7})`, v: totals[vi].landed }, '', '');
-    });
-    aoa.push(pad(rLand));
-
-    const rRank = ['', '', '', '', ''];
-    ranks.forEach(rk => rRank.push(rk, '', ''));
-    aoa.push(pad(rRank));
-
-    aoa.push(pad(['', 'Final Remarks', '', '', '', remarks1]));
-    aoa.push(pad(['', '', '', '', '', remarks2]));
-    aoa.push(pad(['', 'Recommendation', '', '', '', rec]));
-    aoa.push(pad(['', 'Prepared By', '', '', '', 'HOD', '', '', '', '', 'Approved by MD Sir']));
-
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{wch:3},{wch:6},{wch:40},{wch:7},{wch:9}];
-    vendors.forEach(() => ws['!cols'].push({wch:13},{wch:13},{wch:15}));
-    ws['!cols'].push({wch:11},{wch:24});
-
-    const merges = [
-      { s:{r:0,c:1}, e:{r:0,c:totalCols-1} },
-      { s:{r:1,c:1}, e:{r:1,c:totalCols-1} },
-      { s:{r:4,c:1}, e:{r:4,c:4} },
-      { s:{r:4,c:totalCols-2}, e:{r:4,c:totalCols-1} }
-    ];
-    vendors.forEach((_, vi) => merges.push({ s:{r:4,c:5+vi*3}, e:{r:4,c:5+vi*3+2} }));
-    ws['!merges'] = merges;
-    return ws;
-  }
-
-  function exportToExcel(appendToMaster) {
-    const rawName = (document.getElementById('newSheetName').value || 'CS-New').replace(/[\\/?*[\]:]/g, '-').slice(0, 31);
-    const ws = buildQsfSheet();
-    let wb;
-    let outName;
-
-    if (appendToMaster && masterWorkbook) {
-      wb = masterWorkbook;
-      let sheetName = rawName;
-      let n = 1;
-      while (wb.SheetNames.includes(sheetName)) {
-        sheetName = `${rawName.slice(0, 27)}_${n++}`;
-      }
-      XLSX.utils.book_append_sheet(wb, ws, sheetName);
-      outName = masterFileName;
-      document.getElementById('exportStatus').innerText = `Success! Added "${sheetName}" as the LAST sheet (sheet #${wb.SheetNames.length}) and downloaded ${outName}.`;
-    } else {
-      wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, rawName);
-      outName = `${rawName}.xlsx`;
-      document.getElementById('exportStatus').innerText = `Success! Downloaded standalone CS workbook: ${outName}.`;
-    }
-    XLSX.writeFile(wb, outName);
-  }
-
-  loadSamplePR();
-</script>
-</body>
-</html>
+      <div style="flex:1; min-width
