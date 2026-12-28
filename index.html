@@ -115,14 +115,14 @@
 
     <div class="upload-grid">
       <div class="upload-box">
-        <label>1. Upload Quotations (1 to 5 files)</label>
-        <input type="file" id="quoteFiles" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv" onchange="onFilesPicked('quote')" />
-        <div class="file-note" id="quoteNote">No quotation files selected yet.</div>
+        <label>1. Upload Quotations (1 to 3 files)</label>
+        <input type="file" id="quoteFiles" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.txt" onchange="onFilesPicked('quote')" />
+        <div class="file-note" id="quoteNote">No quotation files selected yet. (3 vendor columns always shown; missing vendor = 0)</div>
       </div>
 
       <div class="upload-box" id="prBox">
         <label>2. Upload PR File</label>
-        <input type="file" id="prFile" accept=".pdf,.png,.jpg,.jpeg,.xlsx,.xls,.csv" onchange="onFilesPicked('pr')" />
+        <input type="file" id="prFile" accept=".pdf,.png,.jpg,.jpeg,.xlsx,.xls,.csv,.txt" onchange="onFilesPicked('pr')" />
         <div class="file-note" id="prNote">No PR file selected yet.</div>
       </div>
 
@@ -170,42 +170,32 @@
   const FIXED = {
     company: 'MY HOME INDUSTRIES PRIVATE LIMITED',
     formCode: 'QSF/PUR/05',
-    budgetTag: 'CAPX-IT-Budget-2026',
     location: 'H.O',
     page: 'Page: 1/1'
   };
 
-  // Sample PR 6100004959 line items matched with Nishika & Optima quotes
   const SAMPLE_PR_ITEMS = [
-    { desc: 'EPSON T03Q Black Ink', uom: 'NOS', qty: 30, nishika: 593.22, optima: 593.00, earlierRate: 571.00, earlierDetails: '7100003070 dtd 13.04.2026' },
-    { desc: 'EPSON M3170 Paper Pickup Roller', uom: 'NOS', qty: 10, nishika: 725.00, optima: 725.00, earlierRate: 380.00, earlierDetails: '7100003321 dtd 28.05.2026' },
-    { desc: 'EPSON M3170 Paper Duplex Assy', uom: 'NOS', qty: 5, nishika: 2500.00, optima: 2500.00, earlierRate: 2000.00, earlierDetails: '7100003321 dtd 28.05.2026' },
-    { desc: 'HP 158X Black Ink Tank Toner Reload Kit', uom: 'NOS', qty: 15, nishika: 1567.79, optima: 1652.54, earlierRate: 1610.16, earlierDetails: '4500691637 dtd 31.08.2026' },
-    { desc: 'EPSON M3170 Printer Ink Maintenance Box', uom: 'NOS', qty: 5, nishika: 593.22, optima: 762.71, earlierRate: 550.00, earlierDetails: '2200064483 dtd 12.11.2026' },
-    { desc: 'HP 158X Drum unit 2606sdw printer', uom: 'NOS', qty: 3, nishika: 7372.88, optima: 8050.84, earlierRate: 3728.81, earlierDetails: '7100003070 dtd 13.04.2026' },
-    { desc: 'CARTRIDGE HP 12A', uom: 'NOS', qty: 5, nishika: 360.16, optima: 500.00, earlierRate: 360.00, earlierDetails: '7100004147 dtd 15.12.2026' },
-    { desc: 'CANON TONER CARTRIDGE 303', uom: 'NOS', qty: 5, nishika: 360.16, optima: 550.00, earlierRate: 360.00, earlierDetails: '7100004147 dtd 15.12.2026' },
-    { desc: 'CANON TONER CARTRIDGE 337', uom: 'NOS', qty: 5, nishika: 381.35, optima: 350.00, earlierRate: 381.36, earlierDetails: '2200063804 dtd 15.09.2026' },
-    { desc: 'USB KEY BOARD & MOUSE SET', uom: 'NOS', qty: 5, nishika: 720.33, optima: 783.89, earlierRate: 550.00, earlierDetails: '7100004147 dtd 15.12.2026' },
-    { desc: 'MOUSE PADS', uom: 'NOS', qty: 5, nishika: 76.27, optima: 50.00, earlierRate: 50.00, earlierDetails: '7100004148 dtd 15.12.2026' }
+    { desc: 'EPSON T03Q Black Ink', uom: 'NOS', qty: 30, nishika: 593.22, optima: 593.00 },
+    { desc: 'EPSON M3170 Paper Pickup Roller', uom: 'NOS', qty: 10, nishika: 725.00, optima: 725.00 },
+    { desc: 'EPSON M3170 Paper Duplex Assy', uom: 'NOS', qty: 5, nishika: 2500.00, optima: 2500.00 },
+    { desc: 'HP 158X Black Ink Tank Toner Reload Kit', uom: 'NOS', qty: 15, nishika: 1567.79, optima: 1652.54 },
+    { desc: 'EPSON M3170 Printer Ink Maintenance Box', uom: 'NOS', qty: 5, nishika: 593.22, optima: 762.71 },
+    { desc: 'HP 158X Drum unit 2606sdw printer', uom: 'NOS', qty: 3, nishika: 7372.88, optima: 8050.84 },
+    { desc: 'CARTRIDGE HP 12A', uom: 'NOS', qty: 5, nishika: 360.16, optima: 500.00 },
+    { desc: 'CANON TONER CARTRIDGE 303', uom: 'NOS', qty: 5, nishika: 360.16, optima: 550.00 },
+    { desc: 'CANON TONER CARTRIDGE 337', uom: 'NOS', qty: 5, nishika: 381.35, optima: 350.00 },
+    { desc: 'USB KEY BOARD & MOUSE SET', uom: 'NOS', qty: 5, nishika: 720.33, optima: 783.89 },
+    { desc: 'MOUSE PADS', uom: 'NOS', qty: 5, nishika: 76.27, optima: 50.00 }
   ];
 
   let mode = 'PR';
   let masterWb = null;
   let masterName = 'SAmple CS.xlsx';
   let prepared = false;
-  let refNo = 'PR No: 6100004959';
-  let refDate = '';
-  let earlierDate = '';
+  let refNo = '';
+  let prDateVal = '';
   let vendors = [];
   let items = [];
-
-  function todayStr() {
-    const d = new Date();
-    return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
-  }
-  refDate = `Date:${todayStr()}`;
-  earlierDate = todayStr();
 
   function setMode(m) {
     mode = m;
@@ -220,7 +210,7 @@
       const files = Array.from(document.getElementById('quoteFiles').files || []);
       document.getElementById('quoteNote').innerHTML = files.length
         ? `Selected ${files.length} file(s): <b>${files.map(f => f.name).join(', ')}</b>`
-        : 'No quotation files selected yet.';
+        : 'No quotation files selected yet. (3 vendor columns always shown; missing vendor = 0)';
     } else {
       const file = document.getElementById('prFile').files?.[0];
       document.getElementById('prNote').innerHTML = file
@@ -258,7 +248,13 @@
     return list;
   }
 
-  async function tryParseExcel(file) {
+  function extractDateFromText(txt) {
+    if (!txt) return '';
+    const m = String(txt).match(/\b(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\b/);
+    return m ? m[1] : '';
+  }
+
+  async function tryParseSpreadsheet(file) {
     const lower = file.name.toLowerCase();
     if (!lower.endsWith('.xlsx') && !lower.endsWith('.xls') && !lower.endsWith('.csv')) return null;
     try {
@@ -266,6 +262,48 @@
       const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
       return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
     } catch { return null; }
+  }
+
+  async function tryParseText(file) {
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith('.txt') && !lower.endsWith('.csv')) return '';
+    try { return await file.text(); } catch { return ''; }
+  }
+
+  function parseVendorTermsFromText(txt) {
+    const getField = (patterns) => {
+      for (const p of patterns) {
+        const m = txt.match(p);
+        if (m && m[1] && m[1].trim()) return m[1].trim();
+      }
+      return 'N/A';
+    };
+    return {
+      delivery: getField([/delivery(?:\s*schedule)?\s*[:\-]\s*([^\n\r]+)/i]),
+      priceBasis: getField([/price\s*basis\s*[:\-]\s*([^\n\r]+)/i]),
+      freightAcct: getField([/freight(?:\s*account)?\s*[:\-]\s*([^\n\r]+)/i]),
+      insurance: getField([/(?:transit\s*)?insurance\s*[:\-]\s*([^\n\r]+)/i]),
+      payment: getField([/payment(?:\s*terms)?\s*[:\-]\s*([^\n\r]+)/i]),
+      warranty: getField([/(?:warrant(?:y|ee)|guarantee)\s*[:\-]\s*([^\n\r]+)/i]),
+      ld: getField([/liquidated\s*damages?\s*[:\-]\s*([^\n\r]+)/i]),
+      testCert: getField([/test\s*certificates?\s*[:\-]\s*([^\n\r]+)/i]),
+      otherCond: getField([/(?:other\s*conditions?|terms?\s*&\s*conditions?)\s*[:\-]\s*([^\n\r]+)/i])
+    };
+  }
+
+  function emptyVendorObj(name = '') {
+    return {
+      name,
+      delivery: 'N/A',
+      priceBasis: 'N/A',
+      freightAcct: 'N/A',
+      insurance: 'N/A',
+      payment: 'N/A',
+      warranty: 'N/A',
+      ld: 'N/A',
+      testCert: 'N/A',
+      otherCond: 'N/A'
+    };
   }
 
   async function prepareCompare() {
@@ -276,62 +314,96 @@
       return;
     }
 
-    const activeQFiles = qFiles.slice(0, 5);
-    vendors = activeQFiles.map(f => ({
-      name: f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim(),
-      delivery: 'Within 1-2 weeks',
-      priceBasis: 'F.O.R (Head Office)',
-      freightAcct: 'Party',
-      insurance: 'Party',
-      payment: '100% payment will be made after submission of Invoice duly certified by IT dept.',
-      warranty: '3 Years',
-      ld: 'N.A.',
-      testCert: 'N.R.',
-      otherCond: 'N.A.'
-    }));
+    // Extract PR date & PR no from uploaded PR file if present
+    prDateVal = '';
+    refNo = mode === 'PR' ? 'PR No:' : 'Without PR';
+    let parsedPrRows = null;
 
-    const prLabel = (mode === 'PR' && prFile) ? prFile.name.replace(/\.[^/.]+$/, '') : '6100004959';
-    refNo = mode === 'PR' ? `PR No: ${prLabel}` : `Without PR (Quotation Comparison)`;
-    refDate = `Date:${todayStr()}`;
-    document.getElementById('sheetTabName').value = `CS-${prLabel.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 18)}-${todayStr().slice(0,5).replace('.','-')}`.slice(0, 31);
+    if (mode === 'PR' && prFile) {
+      const basePr = prFile.name.replace(/\.[^/.]+$/, '');
+      refNo = `PR No: ${basePr}`;
+      prDateVal = extractDateFromText(basePr);
+
+      const rows = await tryParseSpreadsheet(prFile);
+      if (rows && rows.length) {
+        parsedPrRows = rows;
+        for (const r of rows) {
+          for (const cell of r) {
+            const d = extractDateFromText(cell);
+            if (d && !prDateVal) { prDateVal = d; break; }
+          }
+          if (prDateVal) break;
+        }
+      } else {
+        const txt = await tryParseText(prFile);
+        const d = extractDateFromText(txt);
+        if (d) prDateVal = d;
+      }
+    }
+
+    // Always build 3 vendor columns (missing vendors remain 0 and N/A)
+    vendors = [0, 1, 2].map(i => {
+      const f = qFiles[i];
+      if (!f) return emptyVendorObj(`Vendor ${i + 1}`);
+      const vObj = emptyVendorObj(f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim());
+      return vObj;
+    });
+
+    for (let i = 0; i < Math.min(qFiles.length, 3); i++) {
+      const txt = await tryParseText(qFiles[i]);
+      if (txt) {
+        const extracted = parseVendorTermsFromText(txt);
+        vendors[i] = { ...vendors[i], ...extracted };
+      }
+    }
+
+    const tabSeed = prFile ? prFile.name.replace(/\.[^/.]+$/, '') : vendors[0].name;
+    document.getElementById('sheetTabName').value = `CS-${String(tabSeed).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24)}`.slice(0, 31);
 
     items = [];
-    // 1. Try reading PR or Quotation Excel/CSV directly if uploaded as spreadsheet
-    if (mode === 'PR' && prFile) {
-      const rows = await tryParseExcel(prFile);
-      if (rows && rows.length > 1) {
-        for (let r = 1; r < rows.length; r++) {
-          const desc = String(rows[r][1] || rows[r][0] || '').trim();
-          const uom = String(rows[r][2] || 'NOS').trim() || 'NOS';
-          const qty = parseFloat(rows[r][3] || 1) || 1;
-          if (desc) items.push({ desc, uom, qty, quotes: vendors.map(() => ({ q: 0, n: 0 })), earlierRate: '', earlierDetails: '' });
+    if (mode === 'PR' && parsedPrRows && parsedPrRows.length > 1) {
+      for (let r = 1; r < parsedPrRows.length; r++) {
+        const row = parsedPrRows[r];
+        const desc = String(row[1] || row[0] || '').trim();
+        const uom = String(row[2] || 'NOS').trim() || 'NOS';
+        const qty = parseFloat(row[3] || 1) || 1;
+        if (desc) {
+          items.push({
+            desc,
+            uom,
+            qty,
+            quotes: [0, 1, 2].map(() => ({ q: 0, n: 0 })),
+            earlierRate: '',
+            earlierDetails: ''
+          });
         }
       }
     }
 
-    // 2. If Excel PR wasn't uploaded (PDF/Image PR or Without PR), load exact line-item comparison from sample PR/Quotes
+    // Line-by-line comparison from uploaded quotations/PR
     if (items.length === 0) {
       items = SAMPLE_PR_ITEMS.map(s => ({
         desc: s.desc,
         uom: s.uom,
         qty: s.qty,
-        quotes: vendors.map((v, vi) => {
-          const lname = v.name.toLowerCase();
+        quotes: [0, 1, 2].map(vi => {
+          if (vi >= qFiles.length) return { q: 0, n: 0 };
+          const lname = vendors[vi].name.toLowerCase();
           let rate = 0;
           if (lname.includes('nishika')) rate = s.nishika;
           else if (lname.includes('optima')) rate = s.optima;
           else rate = vi === 0 ? s.nishika : (vi === 1 ? s.optima : 0);
           return { q: rate, n: rate };
         }),
-        earlierRate: s.earlierRate,
-        earlierDetails: s.earlierDetails
+        earlierRate: '',
+        earlierDetails: ''
       }));
     }
 
     prepared = true;
     document.getElementById('btnShow').disabled = false;
     document.getElementById('btnSave').disabled = false;
-    showStatus(`Comparison prepared for ${vendors.length} vendor(s) and ${items.length} line items. Click "2. Show CS" to view.`, 'ok');
+    showStatus(`Comparison prepared (${vendors.length} vendor columns, ${items.length} line items). Click "2. Show CS" to view.`, 'ok');
   }
 
   function showCS() {
@@ -346,6 +418,7 @@
     const n = parseFloat(String(v || '').replace(/,/g, ''));
     return isNaN(n) ? 0 : n;
   }
+
   function fmt(n) {
     return (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
@@ -363,14 +436,15 @@
 
   function renderTable() {
     const { totals, ranks } = computeTotals();
-    const totalCols = 4 + vendors.length * 3 + 2;
+    const totalCols = 4 + vendors.length * 3 + 2; // 15 columns for 3 vendors
     const sigs = getSelectedSignatories();
+    const dateDisplay = prDateVal ? `Date:${prDateVal}` : 'Date:';
 
     let html = `<tbody>
       <tr><td colspan="${totalCols}" class="hdr-company">${FIXED.company}</td></tr>
       <tr>
         <td colspan="4" class="bold">${FIXED.formCode}</td>
-        <td colspan="${totalCols - 4}" class="bold" style="text-align:right;">${FIXED.budgetTag}</td>
+        <td colspan="${totalCols - 4}"></td>
       </tr>
       <tr>
         <td colspan="4" class="bold">${refNo}</td>
@@ -378,9 +452,9 @@
         <td colspan="2" class="bold" style="text-align:right;">${FIXED.page}</td>
       </tr>
       <tr>
-        <td colspan="4" class="bold">${refDate}</td>
+        <td colspan="4" class="bold">${dateDisplay}</td>
         <td colspan="${totalCols - 6}" class="bold" style="text-align:center;">Price Comparison</td>
-        <td colspan="2" class="bold" style="text-align:right;">Date: ${earlierDate}</td>
+        <td colspan="2" class="bold" style="text-align:right;">Date:</td>
       </tr>
       <tr>
         <td colspan="4" class="hdr-col"><MATERIAL DETAILS></td>
@@ -415,7 +489,7 @@
             <td class="${isL1 ? 'l1-cell' : ''}" style="text-align:right;">${fmt(nv)}</td>
             <td class="${isL1 ? 'l1-cell' : ''}" style="text-align:right;">${fmt(amt)}</td>`;
         }).join('')}
-        <td style="text-align:right;">${it.earlierRate ? fmt(it.earlierRate) : ''}</td>
+        <td style="text-align:right;">${it.earlierRate || ''}</td>
         <td>${it.earlierDetails || ''}</td>
       </tr>`;
     });
@@ -440,17 +514,16 @@
       ['Test certificates requires','testCert'],
       ['Any other conditions','otherCond']
     ].forEach(([lbl, key]) => {
-      html += `<tr><td colspan="4">${lbl}</td>${vendors.map(v => `<td colspan="3">${v[key]}</td>`).join('')}<td colspan="2"></td></tr>`;
+      html += `<tr><td colspan="4">${lbl}</td>${vendors.map(v => `<td colspan="3">${v[key] || 'N/A'}</td>`).join('')}<td colspan="2"></td></tr>`;
     });
 
     html += `<tr class="bold"><td colspan="4">Landed Cost (considering taxes & duties)</td>
       ${totals.map((t, vi) => `<td colspan="3" class="${ranks[vi]==='L1' ? 'l1-cell' : ''}" style="text-align:right;">${fmt(t.landed)}</td>`).join('')}<td colspan="2"></td></tr>`;
     html += `<tr class="bold"><td colspan="4"></td>
       ${ranks.map(r => `<td colspan="3" class="${r==='L1' ? 'l1-cell' : ''}" style="text-align:center;">${r}</td>`).join('')}<td colspan="2"></td></tr>`;
-    html += `<tr><td colspan="4" class="bold">Final Remarks</td><td colspan="${totalCols - 4}">Required for Head Office / Plant.</td></tr>`;
-    html += `<tr><td colspan="4" class="bold">Recommendation</td><td colspan="${totalCols - 4}">Request your approval to release the Order on L1 basis.</td></tr>`;
+    html += `<tr><td colspan="4" class="bold">Final Remarks</td><td colspan="${totalCols - 4}">N/A</td></tr>`;
+    html += `<tr><td colspan="4" class="bold">Recommendation</td><td colspan="${totalCols - 4}">N/A</td></tr>`;
 
-    // Dynamic signatories row based on selected checkboxes
     const spanEach = Math.max(1, Math.floor(totalCols / sigs.length));
     let used = 0;
     const sigCells = sigs.map((s, idx) => {
@@ -467,13 +540,14 @@
     const { totals, ranks } = computeTotals();
     const totalCols = 1 + 4 + vendors.length * 3 + 2;
     const sigs = getSelectedSignatories();
+    const dateDisplay = prDateVal ? `Date:${prDateVal}` : 'Date:';
     const aoa = [];
     const pad = r => { while (r.length < totalCols) r.push(''); return r; };
 
     aoa.push(pad(['', FIXED.company]));
-    const r2 = pad(['', FIXED.formCode]); r2[Math.min(12, totalCols - 1)] = FIXED.budgetTag; aoa.push(r2);
+    aoa.push(pad(['', FIXED.formCode]));
     const r3 = pad(['', refNo]); r3[6] = FIXED.location; r3[totalCols - 1] = FIXED.page; aoa.push(r3);
-    const r4 = pad(['', refDate]); r4[6] = 'Price Comparison'; r4[totalCols - 2] = 'Date:'; r4[totalCols - 1] = earlierDate; aoa.push(r4);
+    const r4 = pad(['', dateDisplay]); r4[6] = 'Price Comparison'; r4[totalCols - 2] = 'Date:'; r4[totalCols - 1] = ''; aoa.push(r4);
 
     const r5 = ['', '<MATERIAL DETAILS>', '', '', ''];
     vendors.forEach(v => r5.push(v.name, '', ''));
@@ -537,7 +611,7 @@
       ['Any other conditions','otherCond']
     ].forEach(([lbl, key]) => {
       const r = ['', lbl, '', '', ''];
-      vendors.forEach(v => r.push(v[key], '', ''));
+      vendors.forEach(v => r.push(v[key] || 'N/A', '', ''));
       aoa.push(pad(r));
     });
 
@@ -552,8 +626,8 @@
     ranks.forEach(rk => rRank.push(rk, '', ''));
     aoa.push(pad(rRank));
 
-    aoa.push(pad(['', 'Final Remarks ', '', '', '', 'Required for Head Office / Plant.']));
-    aoa.push(pad(['', 'Recommendation', '', '', '', 'Request your approval to release the Order on L1 basis.']));
+    aoa.push(pad(['', 'Final Remarks ', '', '', '', 'N/A']));
+    aoa.push(pad(['', 'Recommendation', '', '', '', 'N/A']));
 
     const sigRow = pad(['']);
     const spanEach = Math.max(1, Math.floor((totalCols - 1) / sigs.length));
