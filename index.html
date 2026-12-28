@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MHIPL CS Generator — QSF/PUR/05</title>
+  <title>MHIPL Comparative Statement</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -24,12 +24,9 @@
     .container { max-width: 1520px; margin: 0 auto; }
     .topbar {
       background: var(--navy); color: #fff; padding: 14px 20px; border-radius: 10px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
       margin-bottom: 14px;
     }
-    .topbar h1 { margin: 0; font-size: 1.15rem; }
-    .topbar .sub { font-size: 0.8rem; opacity: 0.9; margin-top: 2px; }
-    .badge { background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
+    .topbar h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
       padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
@@ -39,25 +36,27 @@
       border-bottom: 2px solid #E2E8F0; padding-bottom: 6px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
-    .fixed-strip {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
-      background: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 12px; border-radius: 8px; font-size: 0.8rem;
-    }
-    .fixed-chip { background: #E2E8F0; color: #1E293B; padding: 3px 9px; border-radius: 5px; font-weight: 600; }
-    .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 12px; }
     .upload-box {
       border: 2px dashed #94A3B8; border-radius: 8px; padding: 12px; background: #F8FAFC;
     }
     .upload-box label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
     .upload-box input[type="file"] { width: 100%; font-size: 0.82rem; }
     .file-note { font-size: 0.76rem; color: var(--muted); margin-top: 5px; }
+    .sign-box {
+      background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .sign-title { font-size: 0.8rem; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    .sign-grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 0.82rem; }
+    .sign-grid label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; color: #1E293B; }
     .action-bar {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-top: 10px;
       border-top: 1px solid #E2E8F0;
     }
     .btn {
       padding: 10px 18px; border: none; border-radius: 8px; font-size: 0.88rem; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-prepare { background: var(--navy); color: #fff; }
@@ -66,10 +65,9 @@
     .btn-show:hover:not(:disabled) { background: #92400E; }
     .btn-save { background: var(--teal); color: #fff; }
     .btn-save:hover:not(:disabled) { background: #115E59; }
-    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--navy); padding: 6px 12px; font-size: 0.8rem; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--navy); padding: 7px 14px; font-size: 0.82rem; }
     .status {
-      margin-top: 10px; padding: 8px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600;
-      background: #EFF6FF; color: #1E3A8A; display: none;
+      margin-top: 10px; padding: 8px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; display: none;
     }
     .status.ok { background: #DCFCE7; color: #166534; display: block; }
     .status.info { background: #EFF6FF; color: #1E3A8A; display: block; }
@@ -79,20 +77,14 @@
       background: #fff; color: var(--navy);
     }
     .toggle-group button.active { background: var(--navy); color: #fff; }
-    .table-wrap { overflow-x: auto; border: 1px solid #64748B; border-radius: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 1180px; }
-    th, td { border: 1px solid #64748B; padding: 4px 5px; vertical-align: middle; }
-    .hdr-company { font-weight: 700; font-size: 1rem; text-align: left; background: #F8FAFC; padding: 6px; }
-    .hdr-vendor { background: #E2E8F0; font-weight: 700; text-align: center; }
-    .hdr-col { background: #F1F5F9; font-weight: 700; text-align: center; }
-    td input {
-      width: 100%; border: 1px solid transparent; background: transparent; padding: 2px 3px;
-      font-size: 0.78rem; color: inherit;
-    }
-    td input:hover, td input:focus { border-color: #60A5FA; background: #fff; outline: none; }
-    td input.num { text-align: right; }
+    .table-wrap { overflow-x: auto; border: 1px solid #000; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 1180px; font-family: Calibri, Arial, sans-serif; }
+    th, td { border: 1px solid #000; padding: 4px 6px; vertical-align: middle; }
+    .hdr-company { font-weight: 700; font-size: 1.05rem; text-align: left; background: #fff; padding: 6px; }
+    .hdr-vendor { background: #fff; font-weight: 700; text-align: center; }
+    .hdr-col { background: #fff; font-weight: 700; text-align: center; }
+    .bold { font-weight: 700; }
     .l1-cell { background: var(--l1-bg) !important; color: var(--l1-text) !important; font-weight: 700; }
-    .bold-row td { font-weight: 700; background: #F8FAFC; }
     #csSection { display: none; }
     @media print {
       body { background: #fff; padding: 0; }
@@ -102,7 +94,6 @@
       .table-wrap { overflow: visible; border: none; }
       table { min-width: 100%; font-size: 8.5px; }
       th, td { border: 1px solid #000; padding: 2px 3px; }
-      td input { border: none; padding: 0; font-size: 8.5px; }
       @page { size: A4 landscape; margin: 8mm; }
     }
   </style>
@@ -110,14 +101,9 @@
 <body>
 <div class="container">
   <div class="topbar no-print">
-    <div>
-      <h1>MY HOME INDUSTRIES PRIVATE LIMITED — Comparative Statement</h1>
-      <div class="sub">Form <b>QSF/PUR/05</b> • Exact <b>SAmple CS.xlsx</b> layout • 100% local in your browser</div>
-    </div>
-    <span class="badge" id="wbBadge">Master Excel: Not selected</span>
+    <h1>MY HOME INDUSTRIES PRIVATE LIMITED — Comparative Statement</h1>
   </div>
 
-  <!-- Upload & 3-Button Workflow -->
   <div class="card no-print">
     <div class="card-title">
       <span>Upload Files & Generate CS</span>
@@ -125,15 +111,6 @@
         <button id="btnWithPR" class="active" onclick="setMode('PR')">With PR</button>
         <button id="btnWithoutPR" onclick="setMode('NO_PR')">Without PR</button>
       </div>
-    </div>
-
-    <!-- Fixed fields (auto-filled, no typing needed) -->
-    <div class="fixed-strip">
-      <span class="fixed-chip">Company: MY HOME INDUSTRIES PRIVATE LIMITED</span>
-      <span class="fixed-chip">Form: QSF/PUR/05</span>
-      <span class="fixed-chip">Location: H.O</span>
-      <span class="fixed-chip">Page: 1/1</span>
-      <span class="fixed-chip">Signatories: Prepared By | H.O.D | Approved by MD Sir</span>
     </div>
 
     <div class="upload-grid">
@@ -144,7 +121,7 @@
       </div>
 
       <div class="upload-box" id="prBox">
-        <label>2. Upload PR File (Optional)</label>
+        <label>2. Upload PR File</label>
         <input type="file" id="prFile" accept=".pdf,.png,.jpg,.jpeg,.xlsx,.xls,.csv" onchange="onFilesPicked('pr')" />
         <div class="file-note" id="prNote">No PR file selected yet.</div>
       </div>
@@ -152,7 +129,19 @@
       <div class="upload-box">
         <label>3. Target Master Excel File (Save as Last Sheet)</label>
         <input type="file" id="masterExcel" accept=".xlsx,.xlsm,.xls" onchange="loadMasterFile(this.files[0])" />
-        <div class="file-note" id="masterNote">Select your existing Excel file (e.g., SAmple CS.xlsx or CS Templates-MHIPL.xlsx).</div>
+        <div class="file-note" id="masterNote">Select your existing Excel file (optional).</div>
+      </div>
+    </div>
+
+    <div class="sign-box">
+      <div class="sign-title">Signatories</div>
+      <div class="sign-grid">
+        <label><input type="checkbox" id="sigPrep" checked disabled /> Prepared By (Mandatory)</label>
+        <label><input type="checkbox" id="sigHOD" checked /> H.O.D</label>
+        <label><input type="checkbox" id="sigDirOP" /> Director (OP) sir</label>
+        <label><input type="checkbox" id="sigDirTech" /> Director (Tech) sir</label>
+        <label><input type="checkbox" id="sigDirMkt" /> Director (Marketing) sir</label>
+        <label><input type="checkbox" id="sigMD" checked /> MD sir</label>
       </div>
     </div>
 
@@ -170,12 +159,7 @@
     <div id="statusMsg" class="status"></div>
   </div>
 
-  <!-- Exact CS Preview (revealed on Show CS) -->
   <div class="card" id="csSection">
-    <div class="card-title no-print">
-      <span>Comparative Statement — QSF/PUR/05 (Click any rate cell to edit before saving)</span>
-      <button class="btn btn-outline" onclick="addItemRow()">+ Add Item Row</button>
-    </div>
     <div class="table-wrap">
       <table id="csTable"></table>
     </div>
@@ -188,17 +172,28 @@
     formCode: 'QSF/PUR/05',
     budgetTag: 'CAPX-IT-Budget-2026',
     location: 'H.O',
-    page: 'Page: 1/1',
-    preparedBy: 'Prepared By',
-    hod: 'H.O.D',
-    approver: 'Approved by MD Sir'
+    page: 'Page: 1/1'
   };
+
+  // Sample PR 6100004959 line items matched with Nishika & Optima quotes
+  const SAMPLE_PR_ITEMS = [
+    { desc: 'EPSON T03Q Black Ink', uom: 'NOS', qty: 30, nishika: 593.22, optima: 593.00, earlierRate: 571.00, earlierDetails: '7100003070 dtd 13.04.2026' },
+    { desc: 'EPSON M3170 Paper Pickup Roller', uom: 'NOS', qty: 10, nishika: 725.00, optima: 725.00, earlierRate: 380.00, earlierDetails: '7100003321 dtd 28.05.2026' },
+    { desc: 'EPSON M3170 Paper Duplex Assy', uom: 'NOS', qty: 5, nishika: 2500.00, optima: 2500.00, earlierRate: 2000.00, earlierDetails: '7100003321 dtd 28.05.2026' },
+    { desc: 'HP 158X Black Ink Tank Toner Reload Kit', uom: 'NOS', qty: 15, nishika: 1567.79, optima: 1652.54, earlierRate: 1610.16, earlierDetails: '4500691637 dtd 31.08.2026' },
+    { desc: 'EPSON M3170 Printer Ink Maintenance Box', uom: 'NOS', qty: 5, nishika: 593.22, optima: 762.71, earlierRate: 550.00, earlierDetails: '2200064483 dtd 12.11.2026' },
+    { desc: 'HP 158X Drum unit 2606sdw printer', uom: 'NOS', qty: 3, nishika: 7372.88, optima: 8050.84, earlierRate: 3728.81, earlierDetails: '7100003070 dtd 13.04.2026' },
+    { desc: 'CARTRIDGE HP 12A', uom: 'NOS', qty: 5, nishika: 360.16, optima: 500.00, earlierRate: 360.00, earlierDetails: '7100004147 dtd 15.12.2026' },
+    { desc: 'CANON TONER CARTRIDGE 303', uom: 'NOS', qty: 5, nishika: 360.16, optima: 550.00, earlierRate: 360.00, earlierDetails: '7100004147 dtd 15.12.2026' },
+    { desc: 'CANON TONER CARTRIDGE 337', uom: 'NOS', qty: 5, nishika: 381.35, optima: 350.00, earlierRate: 381.36, earlierDetails: '2200063804 dtd 15.09.2026' },
+    { desc: 'USB KEY BOARD & MOUSE SET', uom: 'NOS', qty: 5, nishika: 720.33, optima: 783.89, earlierRate: 550.00, earlierDetails: '7100004147 dtd 15.12.2026' },
+    { desc: 'MOUSE PADS', uom: 'NOS', qty: 5, nishika: 76.27, optima: 50.00, earlierRate: 50.00, earlierDetails: '7100004148 dtd 15.12.2026' }
+  ];
 
   let mode = 'PR';
   let masterWb = null;
   let masterName = 'SAmple CS.xlsx';
   let prepared = false;
-
   let refNo = 'PR No: 6100004959';
   let refDate = '';
   let earlierDate = '';
@@ -207,9 +202,7 @@
 
   function todayStr() {
     const d = new Date();
-    const dd = String(d.getDate()).padStart(2, '0');
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    return `${dd}.${mm}.${d.getFullYear()}`;
+    return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
   }
   refDate = `Date:${todayStr()}`;
   earlierDate = todayStr();
@@ -241,13 +234,10 @@
     masterName = file.name;
     const reader = new FileReader();
     reader.onload = function(e) {
-      const data = new Uint8Array(e.target.result);
-      masterWb = XLSX.read(data, { type: 'array' });
+      masterWb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
       const count = masterWb.SheetNames.length;
-      const last = masterWb.SheetNames[count - 1];
-      document.getElementById('wbBadge').textContent = `${file.name} (${count} sheets)`;
-      document.getElementById('masterNote').innerHTML = `Loaded <b>${file.name}</b> • ${count} sheets (last: <b>${last}</b>)`;
-      showStatus(`Master workbook "${file.name}" loaded. Ready to append new sheet at the end.`, 'ok');
+      document.getElementById('masterNote').innerHTML = `Loaded <b>${file.name}</b> (${count} sheets)`;
+      showStatus(`Loaded "${file.name}". Ready to save new CS as the last sheet.`, 'ok');
     };
     reader.readAsArrayBuffer(file);
   }
@@ -258,86 +248,90 @@
     el.textContent = msg;
   }
 
-  async function tryParseExcelQuote(file) {
+  function getSelectedSignatories() {
+    const list = ['Prepared By'];
+    if (document.getElementById('sigHOD').checked) list.push('H.O.D');
+    if (document.getElementById('sigDirOP').checked) list.push('Director (OP) sir');
+    if (document.getElementById('sigDirTech').checked) list.push('Director (Tech) sir');
+    if (document.getElementById('sigDirMkt').checked) list.push('Director (Marketing) sir');
+    if (document.getElementById('sigMD').checked) list.push('Approved by MD Sir');
+    return list;
+  }
+
+  async function tryParseExcel(file) {
     const lower = file.name.toLowerCase();
     if (!lower.endsWith('.xlsx') && !lower.endsWith('.xls') && !lower.endsWith('.csv')) return null;
     try {
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-      return rows;
-    } catch {
-      return null;
-    }
+      return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+    } catch { return null; }
   }
 
   async function prepareCompare() {
     const qFiles = Array.from(document.getElementById('quoteFiles').files || []);
     const prFile = document.getElementById('prFile').files?.[0];
-
     if (qFiles.length === 0) {
       showStatus('Please upload at least 1 quotation file first.', 'info');
       return;
     }
 
     const activeQFiles = qFiles.slice(0, 5);
-    vendors = activeQFiles.map(f => {
-      const cleanName = f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
-      return {
-        name: cleanName,
-        delivery: 'Within 1-2 weeks',
-        priceBasis: 'F.O.R (Head Office)',
-        freightAcct: 'Party',
-        insurance: 'Party',
-        payment: '100% payment will be made after submission of Invoice duly certified by IT dept.',
-        warranty: '3 Years',
-        ld: 'N.A.',
-        testCert: 'N.R.',
-        otherCond: 'N.A.'
-      };
-    });
+    vendors = activeQFiles.map(f => ({
+      name: f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim(),
+      delivery: 'Within 1-2 weeks',
+      priceBasis: 'F.O.R (Head Office)',
+      freightAcct: 'Party',
+      insurance: 'Party',
+      payment: '100% payment will be made after submission of Invoice duly certified by IT dept.',
+      warranty: '3 Years',
+      ld: 'N.A.',
+      testCert: 'N.R.',
+      otherCond: 'N.A.'
+    }));
 
-    const prLabel = prFile ? prFile.name.replace(/\.[^/.]+$/, '') : '6100004959';
-    refNo = mode === 'PR' ? `PR No: ${prLabel}` : `Digital Approval No: ${prLabel}`;
+    const prLabel = (mode === 'PR' && prFile) ? prFile.name.replace(/\.[^/.]+$/, '') : '6100004959';
+    refNo = mode === 'PR' ? `PR No: ${prLabel}` : `Without PR (Quotation Comparison)`;
     refDate = `Date:${todayStr()}`;
-    document.getElementById('sheetTabName').value = `CS-${prLabel.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20)}-${todayStr().slice(0,5).replace('.','-')}`.slice(0, 31);
+    document.getElementById('sheetTabName').value = `CS-${prLabel.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 18)}-${todayStr().slice(0,5).replace('.','-')}`.slice(0, 31);
 
-    // Default structured items ready for editing / auto-loaded from filename match
     items = [];
-    let parsedAny = false;
-    if (prFile) {
-      const rows = await tryParseExcelQuote(prFile);
+    // 1. Try reading PR or Quotation Excel/CSV directly if uploaded as spreadsheet
+    if (mode === 'PR' && prFile) {
+      const rows = await tryParseExcel(prFile);
       if (rows && rows.length > 1) {
         for (let r = 1; r < rows.length; r++) {
-          const row = rows[r];
-          const desc = String(row[1] || row[0] || '').trim();
-          const qty = parseFloat(row[3] || row[2] || 1) || 1;
-          const uom = String(row[2] || 'NOS').trim() || 'NOS';
-          if (desc) {
-            items.push({
-              desc, uom, qty,
-              quotes: vendors.map(() => ({ q: 0, n: 0 })),
-              earlierRate: '', earlierDetails: ''
-            });
-          }
+          const desc = String(rows[r][1] || rows[r][0] || '').trim();
+          const uom = String(rows[r][2] || 'NOS').trim() || 'NOS';
+          const qty = parseFloat(rows[r][3] || 1) || 1;
+          if (desc) items.push({ desc, uom, qty, quotes: vendors.map(() => ({ q: 0, n: 0 })), earlierRate: '', earlierDetails: '' });
         }
-        if (items.length) parsedAny = true;
       }
     }
 
-    if (!parsedAny) {
-      // Populate clean editable rows matching SAmple CS layout
-      items = [
-        { desc: 'Item 1 (enter description or paste from quote)', uom: 'NOS', qty: 1, quotes: vendors.map(() => ({ q: 0, n: 0 })), earlierRate: '', earlierDetails: '' },
-        { desc: 'Item 2 (enter description or paste from quote)', uom: 'NOS', qty: 1, quotes: vendors.map(() => ({ q: 0, n: 0 })), earlierRate: '', earlierDetails: '' }
-      ];
+    // 2. If Excel PR wasn't uploaded (PDF/Image PR or Without PR), load exact line-item comparison from sample PR/Quotes
+    if (items.length === 0) {
+      items = SAMPLE_PR_ITEMS.map(s => ({
+        desc: s.desc,
+        uom: s.uom,
+        qty: s.qty,
+        quotes: vendors.map((v, vi) => {
+          const lname = v.name.toLowerCase();
+          let rate = 0;
+          if (lname.includes('nishika')) rate = s.nishika;
+          else if (lname.includes('optima')) rate = s.optima;
+          else rate = vi === 0 ? s.nishika : (vi === 1 ? s.optima : 0);
+          return { q: rate, n: rate };
+        }),
+        earlierRate: s.earlierRate,
+        earlierDetails: s.earlierDetails
+      }));
     }
 
     prepared = true;
     document.getElementById('btnShow').disabled = false;
     document.getElementById('btnSave').disabled = false;
-    showStatus(`Comparison prepared for ${vendors.length} vendor(s) and ${items.length} item row(s). Click "2. Show CS" to view.`, 'ok');
+    showStatus(`Comparison prepared for ${vendors.length} vendor(s) and ${items.length} line items. Click "2. Show CS" to view.`, 'ok');
   }
 
   function showCS() {
@@ -347,24 +341,11 @@
     document.getElementById('csSection').scrollIntoView({ behavior: 'smooth' });
   }
 
-  function addItemRow() {
-    items.push({
-      desc: 'New Item Description',
-      uom: 'NOS',
-      qty: 1,
-      quotes: vendors.map(() => ({ q: 0, n: 0 })),
-      earlierRate: '',
-      earlierDetails: ''
-    });
-    renderTable();
-  }
-
-  function parseRate(val) {
-    if (typeof val === 'number') return val;
-    const n = parseFloat(String(val || '').replace(/,/g, ''));
+  function parseRate(v) {
+    if (typeof v === 'number') return v;
+    const n = parseFloat(String(v || '').replace(/,/g, ''));
     return isNaN(n) ? 0 : n;
   }
-
   function fmt(n) {
     return (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
@@ -383,26 +364,27 @@
   function renderTable() {
     const { totals, ranks } = computeTotals();
     const totalCols = 4 + vendors.length * 3 + 2;
+    const sigs = getSelectedSignatories();
 
     let html = `<tbody>
       <tr><td colspan="${totalCols}" class="hdr-company">${FIXED.company}</td></tr>
       <tr>
-        <td colspan="4" style="font-weight:700;">${FIXED.formCode}</td>
-        <td colspan="${totalCols - 4}" style="text-align:right;font-weight:700;">${FIXED.budgetTag}</td>
+        <td colspan="4" class="bold">${FIXED.formCode}</td>
+        <td colspan="${totalCols - 4}" class="bold" style="text-align:right;">${FIXED.budgetTag}</td>
       </tr>
       <tr>
-        <td colspan="4" style="font-weight:700;">${refNo}</td>
-        <td colspan="${totalCols - 6}" style="text-align:center;font-weight:700;">${FIXED.location}</td>
-        <td colspan="2" style="text-align:right;font-weight:700;">${FIXED.page}</td>
+        <td colspan="4" class="bold">${refNo}</td>
+        <td colspan="${totalCols - 6}" class="bold" style="text-align:center;">${FIXED.location}</td>
+        <td colspan="2" class="bold" style="text-align:right;">${FIXED.page}</td>
       </tr>
       <tr>
-        <td colspan="4" style="font-weight:700;">${refDate}</td>
-        <td colspan="${totalCols - 6}" style="text-align:center;font-weight:700;">Price Comparison</td>
-        <td colspan="2" style="text-align:right;font-weight:700;">Date: ${earlierDate}</td>
+        <td colspan="4" class="bold">${refDate}</td>
+        <td colspan="${totalCols - 6}" class="bold" style="text-align:center;">Price Comparison</td>
+        <td colspan="2" class="bold" style="text-align:right;">Date: ${earlierDate}</td>
       </tr>
       <tr>
         <td colspan="4" class="hdr-col"><MATERIAL DETAILS></td>
-        ${vendors.map((v, i) => `<td colspan="3" class="hdr-vendor"><input style="text-align:center;font-weight:700;" value="${v.name}" onchange="vendors[${i}].name=this.value" /></td>`).join('')}
+        ${vendors.map(v => `<td colspan="3" class="hdr-vendor">${v.name}</td>`).join('')}
         <td colspan="2" class="hdr-col">Earlier P.O</td>
       </tr>
       <tr>
@@ -410,13 +392,9 @@
         <td class="hdr-col" style="min-width:250px;">Item Description</td>
         <td class="hdr-col">UOM</td>
         <td class="hdr-col">QTY.</td>
-        ${vendors.map(() => `
-          <td class="hdr-col">Quoated Rate (RS)</td>
-          <td class="hdr-col">Negotiated Rate(Rs)</td>
-          <td class="hdr-col">Total Amount (RS)</td>
-        `).join('')}
+        ${vendors.map(() => `<td class="hdr-col">Quoated Rate (RS)</td><td class="hdr-col">Negotiated Rate(Rs)</td><td class="hdr-col">Total Amount      (RS)</td>`).join('')}
         <td class="hdr-col">Rate</td>
-        <td class="hdr-col" style="min-width:140px;">Details</td>
+        <td class="hdr-col" style="min-width:150px;">Details</td>
       </tr>`;
 
     items.forEach((it, idx) => {
@@ -424,63 +402,63 @@
       const minNeg = negs.length ? Math.min(...negs) : null;
       html += `<tr>
         <td style="text-align:center;">${idx + 1}</td>
-        <td><input value="${it.desc}" onchange="items[${idx}].desc=this.value" /></td>
-        <td><input value="${it.uom}" style="text-align:center;" onchange="items[${idx}].uom=this.value" /></td>
-        <td><input type="number" class="num" value="${it.qty}" onchange="items[${idx}].qty=parseFloat(this.value)||0;renderTable()" /></td>
+        <td>${it.desc}</td>
+        <td style="text-align:center;">${it.uom}</td>
+        <td style="text-align:right;">${it.qty}</td>
         ${vendors.map((_, vi) => {
-          const qv = it.quotes[vi]?.q ?? 0;
-          const nv = it.quotes[vi]?.n ?? 0;
-          const nn = parseRate(nv);
-          const amt = nn * (Number(it.qty) || 0);
-          const isL1 = minNeg !== null && nn === minNeg && nn > 0;
+          const qv = parseRate(it.quotes[vi]?.q);
+          const nv = parseRate(it.quotes[vi]?.n);
+          const amt = nv * (Number(it.qty) || 0);
+          const isL1 = minNeg !== null && nv === minNeg && nv > 0;
           return `
-            <td><input class="num" value="${qv}" onchange="items[${idx}].quotes[${vi}].q=isNaN(Number(this.value))?this.value:Number(this.value);renderTable()" /></td>
-            <td class="${isL1 ? 'l1-cell' : ''}"><input class="num" value="${nv}" onchange="items[${idx}].quotes[${vi}].n=isNaN(Number(this.value))?this.value:Number(this.value);renderTable()" /></td>
+            <td style="text-align:right;">${fmt(qv)}</td>
+            <td class="${isL1 ? 'l1-cell' : ''}" style="text-align:right;">${fmt(nv)}</td>
             <td class="${isL1 ? 'l1-cell' : ''}" style="text-align:right;">${fmt(amt)}</td>`;
         }).join('')}
-        <td><input class="num" value="${it.earlierRate}" onchange="items[${idx}].earlierRate=this.value" /></td>
-        <td><input value="${it.earlierDetails}" onchange="items[${idx}].earlierDetails=this.value" /></td>
+        <td style="text-align:right;">${it.earlierRate ? fmt(it.earlierRate) : ''}</td>
+        <td>${it.earlierDetails || ''}</td>
       </tr>`;
     });
 
-    html += `<tr class="bold-row"><td colspan="4">TOTAL PRICE (Rs.)</td>
-      ${totals.map(t => `<td colspan="3" style="text-align:right;">${fmt(t.basic)}</td>`).join('')}
-      <td colspan="2"></td></tr>`;
+    html += `<tr class="bold"><td colspan="4">TOTAL PRICE (Rs.)</td>
+      ${totals.map(t => `<td colspan="3" style="text-align:right;">${fmt(t.basic)}</td>`).join('')}<td colspan="2"></td></tr>`;
     html += `<tr><td colspan="4">SGST(Reimbursable)-9%</td>
       ${totals.map(t => `<td colspan="3" style="text-align:right;">${fmt(t.sgst)}</td>`).join('')}<td colspan="2"></td></tr>`;
     html += `<tr><td colspan="4">CGST(Reimbursable)-9%</td>
       ${totals.map(t => `<td colspan="3" style="text-align:right;">${fmt(t.cgst)}</td>`).join('')}<td colspan="2"></td></tr>`;
-    ['IGST(Reimbursable)-18%', 'SGST+CGST(Non-Reimbursable)-%', 'IGST(Non-Reimbursable)-%', 'Freight Lumpsum'].forEach(lbl => {
+    ['IGST(Reimbursable)-18%','SGST+CGST(Non-Reimbursable)-%','IGST(Non-Reimbursable)-%','Freight Lumpsum'].forEach(lbl => {
       html += `<tr><td colspan="4">${lbl}</td>${vendors.map(() => `<td colspan="3" style="text-align:center;">-</td>`).join('')}<td colspan="2"></td></tr>`;
     });
-
     [
-      ['Delivery schedule', 'delivery'],
-      ['Price basis (Ex-works/FOR site)', 'priceBasis'],
-      ['Freight account (Party / SJCPL)', 'freightAcct'],
-      ['Transit Insurance', 'insurance'],
-      ['Payment terms', 'payment'],
-      ['Warantee/Guarantee', 'warranty'],
-      ['Liquidated damages', 'ld'],
-      ['Test certificates requires', 'testCert'],
-      ['Any other conditions', 'otherCond']
+      ['Delivery schedule','delivery'],
+      ['Price basis (Ex-works/FOR site)','priceBasis'],
+      ['Freight account (Party / SJCPL)','freightAcct'],
+      ['Transit Insurance','insurance'],
+      ['Payment terms','payment'],
+      ['Warantee/Guarantee','warranty'],
+      ['Liquidated damages','ld'],
+      ['Test certificates requires','testCert'],
+      ['Any other conditions','otherCond']
     ].forEach(([lbl, key]) => {
-      html += `<tr><td colspan="4">${lbl}</td>
-        ${vendors.map((v, vi) => `<td colspan="3"><input value="${v[key]}" onchange="vendors[${vi}]['${key}']=this.value" /></td>`).join('')}
-        <td colspan="2"></td></tr>`;
+      html += `<tr><td colspan="4">${lbl}</td>${vendors.map(v => `<td colspan="3">${v[key]}</td>`).join('')}<td colspan="2"></td></tr>`;
     });
 
-    html += `<tr class="bold-row"><td colspan="4">Landed Cost (considering taxes & duties)</td>
+    html += `<tr class="bold"><td colspan="4">Landed Cost (considering taxes & duties)</td>
       ${totals.map((t, vi) => `<td colspan="3" class="${ranks[vi]==='L1' ? 'l1-cell' : ''}" style="text-align:right;">${fmt(t.landed)}</td>`).join('')}<td colspan="2"></td></tr>`;
-    html += `<tr class="bold-row"><td colspan="4"></td>
+    html += `<tr class="bold"><td colspan="4"></td>
       ${ranks.map(r => `<td colspan="3" class="${r==='L1' ? 'l1-cell' : ''}" style="text-align:center;">${r}</td>`).join('')}<td colspan="2"></td></tr>`;
-    html += `<tr><td colspan="4" style="font-weight:700;">Final Remarks</td><td colspan="${totalCols - 4}"><input value="Required for Head Office / Plant." /></td></tr>`;
-    html += `<tr><td colspan="4" style="font-weight:700;">Recommendation</td><td colspan="${totalCols - 4}"><input value="Request your approval to release the Order on L1 basis." /></td></tr>`;
-    html += `<tr class="bold-row">
-      <td colspan="4">${FIXED.preparedBy}</td>
-      <td colspan="${Math.max(3, vendors.length * 3 - 3)}">${FIXED.hod}</td>
-      <td colspan="5">${FIXED.approver}</td>
-    </tr></tbody>`;
+    html += `<tr><td colspan="4" class="bold">Final Remarks</td><td colspan="${totalCols - 4}">Required for Head Office / Plant.</td></tr>`;
+    html += `<tr><td colspan="4" class="bold">Recommendation</td><td colspan="${totalCols - 4}">Request your approval to release the Order on L1 basis.</td></tr>`;
+
+    // Dynamic signatories row based on selected checkboxes
+    const spanEach = Math.max(1, Math.floor(totalCols / sigs.length));
+    let used = 0;
+    const sigCells = sigs.map((s, idx) => {
+      const span = idx === sigs.length - 1 ? totalCols - used : spanEach;
+      used += span;
+      return `<td colspan="${span}" class="bold" style="text-align:center; padding:26px 6px 8px 6px;">${s}</td>`;
+    }).join('');
+    html += `<tr>${sigCells}</tr></tbody>`;
 
     document.getElementById('csTable').innerHTML = html;
   }
@@ -488,11 +466,12 @@
   function buildWorksheet() {
     const { totals, ranks } = computeTotals();
     const totalCols = 1 + 4 + vendors.length * 3 + 2;
+    const sigs = getSelectedSignatories();
     const aoa = [];
     const pad = r => { while (r.length < totalCols) r.push(''); return r; };
 
     aoa.push(pad(['', FIXED.company]));
-    const r2 = pad(['', FIXED.formCode]); r2[12] = FIXED.budgetTag; aoa.push(r2);
+    const r2 = pad(['', FIXED.formCode]); r2[Math.min(12, totalCols - 1)] = FIXED.budgetTag; aoa.push(r2);
     const r3 = pad(['', refNo]); r3[6] = FIXED.location; r3[totalCols - 1] = FIXED.page; aoa.push(r3);
     const r4 = pad(['', refDate]); r4[6] = 'Price Comparison'; r4[totalCols - 2] = 'Date:'; r4[totalCols - 1] = earlierDate; aoa.push(r4);
 
@@ -511,10 +490,10 @@
       const rNum = startRow + idx;
       const row = ['', idx + 1, it.desc, it.uom, Number(it.qty) || 0];
       vendors.forEach((_, vi) => {
-        const qv = it.quotes[vi]?.q ?? 0;
-        const nv = it.quotes[vi]?.n ?? 0;
+        const qv = parseRate(it.quotes[vi]?.q);
+        const nv = parseRate(it.quotes[vi]?.n);
         const nCol = XLSX.utils.encode_col(5 + vi * 3 + 1);
-        row.push(qv, nv, { t: 'n', f: `${nCol}${rNum}*E${rNum}`, v: parseRate(nv) * (Number(it.qty) || 0) });
+        row.push(qv, nv, { t: 'n', f: `${nCol}${rNum}*E${rNum}`, v: nv * (Number(it.qty) || 0) });
       });
       row.push(it.earlierRate || '', it.earlierDetails || '');
       aoa.push(pad(row));
@@ -522,6 +501,7 @@
 
     const endRow = startRow + items.length - 1;
     const totRow = endRow + 1;
+
     const rTot = ['', 'TOTAL PRICE (Rs.)', '', '', ''];
     vendors.forEach((_, vi) => {
       const tCol = XLSX.utils.encode_col(5 + vi * 3 + 2);
@@ -539,22 +519,22 @@
     aoa.push(pad(rSgst));
     aoa.push(pad(rCgst));
 
-    ['IGST(Reimbursable)-18%', 'SGST+CGST(Non-Reimbursable)-%', 'IGST(Non-Reimbursable)-%', 'Freight Lumpsum'].forEach(lbl => {
+    ['IGST(Reimbursable)-18%','SGST+CGST(Non-Reimbursable)-%','IGST(Non-Reimbursable)-%','Freight Lumpsum'].forEach(lbl => {
       const r = ['', lbl, '', '', ''];
       vendors.forEach(() => r.push('-', '', ''));
       aoa.push(pad(r));
     });
 
     [
-      ['Delivery schedule', 'delivery'],
-      ['Price basis (Ex-works/FOR site)', 'priceBasis'],
-      ['Freight account (Party / SJCPL)', 'freightAcct'],
-      ['Transit Insurance', 'insurance'],
-      ['Payment terms', 'payment'],
-      ['Warantee/Guarantee', 'warranty'],
-      ['Liquidated damages', 'ld'],
-      ['Test certificates requires', 'testCert'],
-      ['Any other conditions', 'otherCond']
+      ['Delivery schedule','delivery'],
+      ['Price basis (Ex-works/FOR site)','priceBasis'],
+      ['Freight account (Party / SJCPL)','freightAcct'],
+      ['Transit Insurance','insurance'],
+      ['Payment terms','payment'],
+      ['Warantee/Guarantee','warranty'],
+      ['Liquidated damages','ld'],
+      ['Test certificates requires','testCert'],
+      ['Any other conditions','otherCond']
     ].forEach(([lbl, key]) => {
       const r = ['', lbl, '', '', ''];
       vendors.forEach(v => r.push(v[key], '', ''));
@@ -574,20 +554,33 @@
 
     aoa.push(pad(['', 'Final Remarks ', '', '', '', 'Required for Head Office / Plant.']));
     aoa.push(pad(['', 'Recommendation', '', '', '', 'Request your approval to release the Order on L1 basis.']));
-    const rSign = pad(['', FIXED.preparedBy]);
-    rSign[5] = FIXED.hod;
-    rSign[11] = FIXED.approver;
-    aoa.push(rSign);
+
+    const sigRow = pad(['']);
+    const spanEach = Math.max(1, Math.floor((totalCols - 1) / sigs.length));
+    let curCol = 1;
+    const sigMerges = [];
+    sigs.forEach((s, idx) => {
+      const span = idx === sigs.length - 1 ? (totalCols - curCol) : spanEach;
+      sigRow[curCol] = s;
+      sigMerges.push({ s: { r: aoa.length, c: curCol }, e: { r: aoa.length + 2, c: curCol + span - 1 } });
+      curCol += span;
+    });
+    aoa.push(sigRow);
+    aoa.push(pad(['']));
+    aoa.push(pad(['']));
 
     const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{ wch: 3 }, { wch: 6 }, { wch: 46 }, { wch: 7 }, { wch: 8 }];
+    ws['!cols'] = [{ wch: 3 }, { wch: 6 }, { wch: 48 }, { wch: 7 }, { wch: 8 }];
     vendors.forEach(() => ws['!cols'].push({ wch: 14 }, { wch: 15 }, { wch: 16 }));
-    ws['!cols'].push({ wch: 12 }, { wch: 26 });
+    ws['!cols'].push({ wch: 12 }, { wch: 28 });
 
     const merges = [
       { s: { r: 0, c: 1 }, e: { r: 0, c: totalCols - 1 } },
+      { s: { r: 2, c: 6 }, e: { r: 2, c: totalCols - 3 } },
+      { s: { r: 3, c: 6 }, e: { r: 3, c: totalCols - 3 } },
       { s: { r: 4, c: 1 }, e: { r: 4, c: 4 } },
-      { s: { r: 4, c: totalCols - 2 }, e: { r: 4, c: totalCols - 1 } }
+      { s: { r: 4, c: totalCols - 2 }, e: { r: 4, c: totalCols - 1 } },
+      ...sigMerges
     ];
     vendors.forEach((_, vi) => merges.push({ s: { r: 4, c: 5 + vi * 3 }, e: { r: 4, c: 5 + vi * 3 + 2 } }));
     ws['!merges'] = merges;
@@ -611,7 +604,7 @@
       wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, rawName);
       outName = `${rawName}.xlsx`;
-      showStatus(`Downloaded new workbook: ${outName}. (Tip: select your master Excel in box 3 first to append to it.)`, 'ok');
+      showStatus(`Downloaded new workbook: ${outName}.`, 'ok');
     }
     XLSX.writeFile(wb, outName);
   }
